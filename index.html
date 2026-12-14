@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Programme Madère — 21 au 27 décembre 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js"></script>
   <style>
     :root {
       --bg-fallback: #f8fafc;
@@ -202,8 +202,8 @@
         <div id="map-day-filters" class="flex flex-wrap gap-1.5"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-8 rounded-xl overflow-hidden border bdr-base relative">
-            <div id="madeira-map" class="w-full h-[380px] sm:h-[450px] z-10" aria-label="Carte OpenStreetMap interactive de Madère"></div>
+          <div class="lg:col-span-8 rounded-xl overflow-hidden border bdr-base relative bg-slate-200 dark:bg-slate-800">
+            <div id="madeira-map" style="height: 420px; width: 100%; z-index: 10;" aria-label="Carte OpenStreetMap interactive de Madère"></div>
           </div>
 
           <div id="map-detail" class="lg:col-span-4 surf-bg border rounded-xl p-4 space-y-3">
@@ -929,11 +929,18 @@
     const mapFilterOptions = [{ id: "all", label: "Toute la semaine" }, ...DAYS.map(d => ({ id: d.id, label: d.shortDay }))];
 
     function initLeafletMap() {
-      if (leafletMap || typeof L === "undefined") return;
+      const container = document.getElementById("madeira-map");
+      if (!container || container.offsetWidth === 0) return;
+      if (leafletMap) return;
+      if (typeof L === "undefined") {
+        container.innerHTML = '<iframe title="Carte de Madère" width="100%" height="420" frameborder="0" scrolling="no" src="https://www.openstreetmap.org/export/embed.html?bbox=-17.30%2C32.60%2C-16.65%2C32.90&layer=mapnik"></iframe>';
+        return;
+      }
       leafletMap = L.map("madeira-map", { scrollWheelZoom: true }).setView([32.755, -16.975], 10);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 18,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; CARTO'
       }).addTo(leafletMap);
       mapLayerGroup = L.layerGroup().addTo(leafletMap);
     }
@@ -1182,13 +1189,15 @@
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabName);
       });
       if (tabName === "carte") {
-        setTimeout(() => {
-          initLeafletMap();
-          if (leafletMap) {
-            leafletMap.invalidateSize();
-            renderMap(activeMapDay);
-          }
-        }, 60);
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            initLeafletMap();
+            if (leafletMap) {
+              leafletMap.invalidateSize(true);
+              renderMap(activeMapDay);
+            }
+          }, 80);
+        });
       }
       if (window.innerWidth < 768) {
         const navEl = document.querySelector("nav.border-b");
@@ -1232,9 +1241,9 @@
     lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeLightbox(); });
 
-    // Init
+    // Init (map initializes lazily when Carte tab is visible)
     renderDays("all");
-    renderMap("all");
+    renderMapFilters();
     renderRestos("all");
     updateChecklistUI();
   </script>
