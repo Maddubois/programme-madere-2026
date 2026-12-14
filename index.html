@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Programme Madère — 21 au 27 décembre 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     :root {
       --bg-fallback: #f8fafc;
@@ -185,40 +187,8 @@
         <div id="map-day-filters" class="flex flex-wrap gap-1.5"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div class="lg:col-span-8 rounded-xl overflow-hidden border bdr-base bg-[#0c4a6e]/10 dark:bg-[#0c4a6e]/25 relative">
-            <svg id="madeira-svg" viewBox="0 0 820 420" class="w-full h-auto block select-none" role="img" aria-label="Carte interactive de Madère">
-              <defs>
-                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16" />
-                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.28" />
-                </linearGradient>
-                <linearGradient id="islandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#15803d" stop-opacity="0.88" />
-                  <stop offset="50%" stop-color="#166534" stop-opacity="0.92" />
-                  <stop offset="100%" stop-color="#4d7c0f" stop-opacity="0.88" />
-                </linearGradient>
-              </defs>
-              <rect x="0" y="0" width="820" height="420" fill="url(#oceanGrad)" />
-              <g stroke="currentColor" stroke-opacity="0.06" stroke-width="1">
-                <line x1="0" y1="105" x2="820" y2="105" /><line x1="0" y1="210" x2="820" y2="210" /><line x1="0" y1="315" x2="820" y2="315" />
-                <line x1="205" y1="0" x2="205" y2="420" /><line x1="410" y1="0" x2="410" y2="420" /><line x1="615" y1="0" x2="615" y2="420" />
-              </g>
-              <text x="24" y="34" font-size="12" font-weight="600" fill="currentColor" opacity="0.45">OCÉAN ATLANTIQUE · CÔTE NORD</text>
-              <text x="24" y="402" font-size="12" font-weight="600" fill="currentColor" opacity="0.45">CÔTE SUD (PLUS ENSOLEILLÉE)</text>
-              <g transform="translate(768, 44)" opacity="0.55" fill="currentColor">
-                <circle cx="0" cy="0" r="18" fill="none" stroke="currentColor" stroke-width="1.2" />
-                <polygon points="0,-13 4,-2 0,-5 -4,-2" />
-                <text x="0" y="-17" text-anchor="middle" font-size="10" font-weight="700">N</text>
-              </g>
-              <path
-                d="M 78,225 C 76,195 96,155 128,128 C 155,105 186,98 228,108 C 265,116 302,126 346,120 C 392,114 432,102 478,108 C 516,113 552,126 588,150 C 618,170 644,192 678,200 C 710,206 742,194 768,204 C 782,210 778,224 756,226 C 726,228 696,224 666,242 C 636,260 612,286 580,300 C 542,316 498,324 452,324 C 408,324 368,312 328,298 C 286,284 244,274 198,268 C 152,262 108,256 84,242 Z"
-                fill="url(#islandGrad)" stroke="#064e3b" stroke-width="2.5" stroke-linejoin="round"
-              />
-              <path d="M 210,185 Q 330,178 440,188 T 540,185" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="14" stroke-linecap="round" />
-              <text x="415" y="192" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff" opacity="0.65">MASSIF CENTRAL (1 800 m)</text>
-              <g id="map-routes"></g>
-              <g id="map-pins"></g>
-            </svg>
+          <div class="lg:col-span-8 rounded-xl overflow-hidden border bdr-base relative">
+            <div id="madeira-map" class="w-full h-[380px] sm:h-[450px] z-10" aria-label="Carte OpenStreetMap interactive de Madère"></div>
           </div>
 
           <div id="map-detail" class="lg:col-span-4 surf-bg border rounded-xl p-4 space-y-3">
@@ -608,45 +578,47 @@
     ];
 
     const MAP_POINTS = [
-      { id: "madalena", name: "Base Sud : Madalena do Mar", type: "base", day: "all", x: 256, y: 274,
+      { id: "madalena", name: "Base Sud : Madalena do Mar", type: "base", day: "all", lat: 32.7024, lng: -17.1362,
         fromSud: "Sur place (0 min)", fromNord: "35 min", desc: "Votre Airbnb du 21 au 24 déc. + départ de la Rota da Banana (RB2) juste derrière.", maps: "Madalena+do+Mar+Madeira" },
-      { id: "saovicente", name: "Base Nord : São Vicente (Vargem)", type: "base", day: "all", x: 344, y: 142,
+      { id: "saovicente", name: "Base Nord : São Vicente (Vargem)", type: "base", day: "all", lat: 32.7966, lng: -17.0432,
         fromSud: "35 min", fromNord: "Sur place (0 min)", desc: "Votre logement du 24 au 27 déc. (North View Guesthouse), très central sur la côte nord.", maps: "Estrada+do+Loural+4+Sao+Vicente+Madeira" },
-      { id: "aeroport", name: "Aéroport de Madère (FNC) & Santa Cruz", type: "base", day: "all", x: 604, y: 272,
+      { id: "aeroport", name: "Aéroport de Madère (FNC) & Santa Cruz", type: "base", day: "all", lat: 32.6942, lng: -16.7781,
         fromSud: "35 min", fromNord: "40 min", desc: "Arrivée lundi 21, départ dimanche 27 après-midi. Bonnes tables à Santa Cruz à 5 min.", maps: "Aeroporto+da+Madeira" },
-      { id: "pontadosol", name: "Ponta do Sol & Cascade dos Anjos", type: "stop", day: "lun-21", x: 294, y: 286,
+      { id: "pontadosol", name: "Ponta do Sol & Cascade dos Anjos", type: "stop", day: "lun-21", lat: 32.6806, lng: -17.1044,
         fromSud: "5 min", fromNord: "30 min", desc: "Lun. 21 aprem : le village le plus ensoleillé de Madère + illuminations de Noël le soir.", maps: "Ponta+do+Sol+Madeira" },
-      { id: "rabacal", name: "Rabaçal — 25 Fontes & Risco (PR6)", type: "stop", day: "mar-22", x: 222, y: 204,
+      { id: "rabacal", name: "Rabaçal — 25 Fontes & Risco (PR6)", type: "stop", day: "mar-22", lat: 32.7647, lng: -17.1337,
         fromSud: "25 min", fromNord: "35 min", desc: "Mar. 22 matin : 2h30–3h A/R, cirque de 25 cascades et forêt de fougères géantes.", maps: "Rabacal+25+Fontes+Madeira" },
-      { id: "jardimdomar", name: "Jardim do Mar & Paul do Mar", type: "stop", day: "mar-22", x: 162, y: 248,
+      { id: "jardimdomar", name: "Jardim do Mar & Paul do Mar", type: "stop", day: "mar-22", lat: 32.7379, lng: -17.2116,
         fromSud: "15 min", fromNord: "45 min", desc: "Mar. 22 aprem : ruelles piétonnes fleuries face aux vagues + resto O Ideal.", maps: "Jardim+do+Mar+Madeira" },
-      { id: "saolourenco", name: "Ponta de São Lourenço (PR8)", type: "stop", day: "mer-23", x: 742, y: 214,
+      { id: "saolourenco", name: "Ponta de São Lourenço (PR8)", type: "stop", day: "mer-23", lat: 32.7432, lng: -16.7007,
         fromSud: "50 min", fromNord: "50 min", desc: "Mer. 23 matin : péninsule volcanique ocre spectaculaire (1h30 à 3h A/R).", maps: "Ponta+de+Sao+Lourenco+Madeira" },
-      { id: "cabogirao", name: "Cabo Girão & Câmara de Lobos", type: "stop", day: "mer-23", x: 408, y: 314,
+      { id: "cabogirao", name: "Cabo Girão & Câmara de Lobos", type: "stop", day: "mer-23", lat: 32.6565, lng: -17.0044,
         fromSud: "20 min", fromNord: "30 min", desc: "Mer. 23 aprem : port de pêche coloré, plateforme vitrée à 580 m & espetada (+ Noite do Mercado à 15 min).", maps: "Cabo+Girao+Madeira" },
-      { id: "picoarieiro", name: "Pico do Arieiro (1 818 m)", type: "stop", day: "jeu-24", x: 472, y: 204,
+      { id: "picoarieiro", name: "Pico do Arieiro (1 818 m)", type: "stop", day: "jeu-24", lat: 32.7356, lng: -16.9288,
         fromSud: "50 min", fromNord: "45 min", desc: "Jeu. 24 matin : accès voiture au sommet + 45 min A/R jusqu'au Ninho da Manta.", maps: "Pico+do+Arieiro+Madeira" },
-      { id: "balcoes", name: "Vereda dos Balcões (PR11)", type: "stop", day: "jeu-24", x: 526, y: 194,
+      { id: "balcoes", name: "Vereda dos Balcões (PR11)", type: "stop", day: "jeu-24", lat: 32.7347, lng: -16.8861,
         fromSud: "55 min", fromNord: "35 min", desc: "Jeu. 24 aprem : 45 min A/R tout plat face aux plus hauts sommets de l'île.", maps: "Vereda+dos+Balcoes+Ribeiro+Frio+Madeira" },
-      { id: "fanal", name: "Forêt de Fanal (UNESCO)", type: "stop", day: "ven-25", x: 238, y: 158,
+      { id: "fanal", name: "Forêt de Fanal (UNESCO)", type: "stop", day: "ven-25", lat: 32.8087, lng: -17.1414,
         fromSud: "35 min", fromNord: "25 min", desc: "Ven. 25 matin : lauriers centenaires moussus dans la brume, balade libre et plate.", maps: "Fanal+Forest+Madeira" },
-      { id: "portomoniz", name: "Porto Moniz (Piscines naturelles)", type: "stop", day: "ven-25", x: 162, y: 112,
+      { id: "portomoniz", name: "Porto Moniz (Piscines naturelles)", type: "stop", day: "ven-25", lat: 32.8685, lng: -17.1695,
         fromSud: "50 min", fromNord: "20 min", desc: "Ven. 25 aprem : bassins naturels de lave volcanique face aux vagues de l'Atlantique.", maps: "Porto+Moniz+Natural+Swimming+Pools+Madeira" },
-      { id: "seixal", name: "Seixal (Plage noire & Véu da Noiva)", type: "stop", day: "ven-25", x: 266, y: 120,
+      { id: "seixal", name: "Seixal (Plage noire & Véu da Noiva)", type: "stop", day: "ven-25", lat: 32.8256, lng: -17.1072,
         fromSud: "40 min", fromNord: "12 min", desc: "Ven. 25 aprem : plage de sable noir au pied des falaises vertes + resto Justiniano.", maps: "Praia+do+Porto+do+Seixal+Madeira" },
-      { id: "caldeirao", name: "Caldeirão Verde (PR9 · Queimadas)", type: "stop", day: "sam-26", x: 486, y: 146,
+      { id: "caldeirao", name: "Caldeirão Verde (PR9 · Queimadas)", type: "stop", day: "sam-26", lat: 32.7834, lng: -16.9052,
         fromSud: "55 min", fromNord: "35 min", desc: "Sam. 26 matin : levada plate emblématique dans la forêt primaire (tunnels & cascade).", maps: "Parque+Florestal+das+Queimadas+Madeira" },
-      { id: "santana", name: "Santana & Rocha do Navio", type: "stop", day: "sam-26", x: 534, y: 128,
+      { id: "santana", name: "Santana & Rocha do Navio", type: "stop", day: "sam-26", lat: 32.8053, lng: -16.8819,
         fromSud: "55 min", fromNord: "30 min", desc: "Sam. 26 aprem : maisons traditionnelles au toit de chaume + falaises (+ Quinta do Furão).", maps: "Santana+Madeira" },
-      { id: "monte", name: "Monte Palace & Cristo Rei (Funchal)", type: "stop", day: "dim-27", x: 516, y: 304,
-        fromSud: "30 min", fromNord: "35 min", desc: "Dim. 27 matin : jardin tropical panoramique sans entrer dans le centre + Cristo Rei à 10 min de l'aéroport.", maps: "Monte+Palace+Madeira" },
-      { id: "pontadopargo", name: "Au cas où : Phare de Ponta do Pargo", type: "backup", day: "mar-22", x: 96, y: 212,
+      { id: "monte", name: "Monte Palace (Funchal)", type: "stop", day: "dim-27", lat: 32.6754, lng: -16.9032,
+        fromSud: "30 min", fromNord: "35 min", desc: "Dim. 27 matin : jardin tropical panoramique sur les hauteurs sans entrer dans le centre.", maps: "Monte+Palace+Madeira" },
+      { id: "garajau", name: "Réserve Marine de Garajau (Plongée & Cristo Rei)", type: "backup", day: "mer-23", lat: 32.6386, lng: -16.8511,
+        fromSud: "35 min", fromNord: "40 min", desc: "Option plongée débutant mer. 23 aprem (mérous géants, Atalaia/Manta Diving) & belvédère Cristo Rei dim. 27 (à 10 min de l'aéroport).", maps: "Cristo+Rei+Garajau+Madeira" },
+      { id: "pontadopargo", name: "Au cas où : Phare de Ponta do Pargo", type: "backup", day: "mar-22", lat: 32.8138, lng: -17.2633,
         fromSud: "25 min", fromNord: "45 min", desc: "Bonus mar. 22 : extrémité ouest sauvage, falaises de 300 m et coucher de soleil.", maps: "Farol+da+Ponta+do+Pargo+Madeira" },
-      { id: "achadas", name: "Au cas où : Téléphérique d'Achadas da Cruz", type: "backup", day: "ven-25", x: 118, y: 146,
+      { id: "achadas", name: "Au cas où : Téléphérique d'Achadas da Cruz", type: "backup", day: "ven-25", lat: 32.8453, lng: -17.2121,
         fromSud: "50 min", fromNord: "30 min", desc: "Bonus ven. 25 : téléphérique vertigineux vers une fajã sauvage au bord de l'océan.", maps: "Teleferico+das+Achadas+da+Cruz+Madeira" },
-      { id: "curral", name: "Au cas où : Curral das Freiras / Eira do Serrado", type: "backup", day: "jeu-24", x: 432, y: 244,
+      { id: "curral", name: "Au cas où : Curral das Freiras / Eira do Serrado", type: "backup", day: "jeu-24", lat: 32.7104, lng: -16.9647,
         fromSud: "35 min", fromNord: "40 min", desc: "Plan B jeu. 24 si brouillard au Pico do Arieiro : village encaissé dans un ancien cratère.", maps: "Eira+do+Serrado+Madeira" },
-      { id: "picoruivo", name: "Au cas où : PR1.2 Pico Ruivo (Achada do Teixeira)", type: "backup", day: "sam-26", x: 462, y: 170,
+      { id: "picoruivo", name: "Au cas où : PR1.2 Pico Ruivo (Achada do Teixeira)", type: "backup", day: "sam-26", lat: 32.7648, lng: -16.9212,
         fromSud: "1h05", fromNord: "40 min", desc: "Bonus sam. 26 : accès facile (1h30–2h A/R) au point culminant de Madère (1 862 m).", maps: "Achada+do+Teixeira+Madeira" }
     ];
 
@@ -905,10 +877,22 @@
       });
     }
 
-    // Interactive SVG Map
+    // Real Interactive OpenStreetMap Map (Leaflet.js)
     let activeMapDay = "all";
+    let leafletMap = null;
+    let mapLayerGroup = null;
     const mapDayFilters = document.getElementById("map-day-filters");
     const mapFilterOptions = [{ id: "all", label: "Toute la semaine" }, ...DAYS.map(d => ({ id: d.id, label: d.shortDay }))];
+
+    function initLeafletMap() {
+      if (leafletMap || typeof L === "undefined") return;
+      leafletMap = L.map("madeira-map", { scrollWheelZoom: true }).setView([32.755, -16.975], 10);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      }).addTo(leafletMap);
+      mapLayerGroup = L.layerGroup().addTo(leafletMap);
+    }
 
     function renderMapFilters() {
       mapDayFilters.innerHTML = "";
@@ -950,52 +934,48 @@
     function renderMap(dayId = "all") {
       activeMapDay = dayId;
       renderMapFilters();
-      const routesLayer = document.getElementById("map-routes");
-      const pinsLayer = document.getElementById("map-pins");
-      routesLayer.innerHTML = "";
-      pinsLayer.innerHTML = "";
-      const ns = "http://www.w3.org/2000/svg";
+      initLeafletMap();
+      if (!leafletMap || !mapLayerGroup) return;
+
+      mapLayerGroup.clearLayers();
       const byId = Object.fromEntries(MAP_POINTS.map(p => [p.id, p]));
+      const boundsPts = [];
 
       if (dayId !== "all" && DAY_ROUTES[dayId]) {
-        const ptsStr = DAY_ROUTES[dayId].map(id => `${byId[id].x},${byId[id].y}`).join(" ");
-        const poly = document.createElementNS(ns, "polyline");
-        poly.setAttribute("points", ptsStr);
-        poly.setAttribute("fill", "none");
-        poly.setAttribute("stroke", "#f59e0b");
-        poly.setAttribute("stroke-width", "3.5");
-        poly.setAttribute("stroke-dasharray", "8 6");
-        poly.setAttribute("stroke-linecap", "round");
-        routesLayer.appendChild(poly);
+        const latlngs = DAY_ROUTES[dayId].map(id => [byId[id].lat, byId[id].lng]);
+        L.polyline(latlngs, { color: "#f59e0b", weight: 4, dashArray: "8, 8", opacity: 0.9 }).addTo(mapLayerGroup);
       }
 
       MAP_POINTS.forEach(pt => {
         const isHighlighted = dayId === "all" || pt.day === dayId || pt.type === "base" || (DAY_ROUTES[dayId] && DAY_ROUTES[dayId].includes(pt.id));
-        const g = document.createElementNS(ns, "g");
-        g.setAttribute("class", "map-pin");
-        g.setAttribute("opacity", isHighlighted ? "1" : "0.28");
         const color = pt.type === "base" ? "#f59e0b" : pt.type === "backup" ? "#8b5cf6" : "#0d9488";
-        const r = pt.type === "base" ? 9 : 7.5;
+        const radius = pt.type === "base" ? 9 : 7.5;
+        const marker = L.circleMarker([pt.lat, pt.lng], {
+          radius: radius,
+          fillColor: color,
+          color: "#ffffff",
+          weight: 2.5,
+          opacity: isHighlighted ? 1 : 0.35,
+          fillOpacity: isHighlighted ? 0.95 : 0.3
+        }).addTo(mapLayerGroup);
 
-        const circle = document.createElementNS(ns, "circle");
-        circle.setAttribute("cx", pt.x); circle.setAttribute("cy", pt.y); circle.setAttribute("r", r);
-        circle.setAttribute("fill", color); circle.setAttribute("stroke", "#ffffff"); circle.setAttribute("stroke-width", "2.2");
-        g.appendChild(circle);
+        const shortName = pt.name.replace("Base Sud : ", "").replace("Base Nord : ", "").replace("Au cas où : ", "");
+        marker.bindTooltip(`<strong>${shortName}</strong><br/>Sud: ${pt.fromSud} · Nord: ${pt.fromNord}`, { direction: "top", offset: [0, -6] });
+        marker.on("click", () => {
+          showPinDetail(pt);
+          leafletMap.panTo([pt.lat, pt.lng]);
+        });
 
-        if (isHighlighted) {
-          const shortName = pt.name.replace("Base Sud : ", "").replace("Base Nord : ", "").replace("Au cas où : ", "").split(" (")[0].split(" —")[0];
-          const label = document.createElementNS(ns, "text");
-          label.setAttribute("x", pt.x); label.setAttribute("y", pt.y - r - 5);
-          label.setAttribute("text-anchor", "middle"); label.setAttribute("font-size", "10.5");
-          label.setAttribute("font-weight", pt.type === "base" ? "700" : "600");
-          label.setAttribute("fill", "currentColor"); label.setAttribute("paint-order", "stroke");
-          label.setAttribute("stroke", "var(--card, #ffffff)"); label.setAttribute("stroke-width", "3.2");
-          label.textContent = shortName;
-          g.appendChild(label);
+        if (isHighlighted && (dayId === "all" || pt.day === dayId || (DAY_ROUTES[dayId] && DAY_ROUTES[dayId].includes(pt.id)))) {
+          boundsPts.push([pt.lat, pt.lng]);
         }
-        g.addEventListener("click", () => showPinDetail(pt));
-        pinsLayer.appendChild(g);
       });
+
+      if (boundsPts.length > 1) {
+        leafletMap.fitBounds(boundsPts, { padding: [36, 36], maxZoom: 12 });
+      } else {
+        leafletMap.setView([32.755, -16.975], 10);
+      }
 
       if (dayId !== "all") {
         const firstStop = MAP_POINTS.find(p => p.day === dayId && p.type === "stop");
@@ -1018,7 +998,8 @@
       `;
       tr.addEventListener("click", () => {
         showPinDetail(pt);
-        document.getElementById("madeira-svg").scrollIntoView({ behavior: "smooth", block: "center" });
+        if (leafletMap) leafletMap.setView([pt.lat, pt.lng], 12);
+        document.getElementById("madeira-map").scrollIntoView({ behavior: "smooth", block: "center" });
       });
       driveBody.appendChild(tr);
     });
@@ -1149,6 +1130,15 @@
       ["programme", "culture", "carte", "restos", "incontournables", "absents", "pratique"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabName);
       });
+      if (tabName === "carte") {
+        setTimeout(() => {
+          initLeafletMap();
+          if (leafletMap) {
+            leafletMap.invalidateSize();
+            renderMap(activeMapDay);
+          }
+        }, 60);
+      }
     }
     document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
