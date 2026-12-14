@@ -938,11 +938,20 @@
         return;
       }
       leafletMap = L.map("madeira-map", { scrollWheelZoom: true }).setView([32.755, -16.975], 10);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        subdomains: "abcd",
+      const topoLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri &mdash; Relief &amp; routes'
+      });
+      const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; CARTO'
-      }).addTo(leafletMap);
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      });
+      const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri &mdash; Satellite'
+      });
+      topoLayer.addTo(leafletMap);
+      L.control.layers({ "Relief & routes": topoLayer, "OpenStreetMap": osmLayer, "Satellite": satLayer }, null, { position: "topright" }).addTo(leafletMap);
       mapLayerGroup = L.layerGroup().addTo(leafletMap);
     }
 
