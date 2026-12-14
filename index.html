@@ -49,6 +49,8 @@
     .day-card:hover { transform: translateY(-2px); }
     .photo-zoom { transition: transform 0.35s ease; }
     .photo-wrap:hover .photo-zoom { transform: scale(1.03); }
+    .map-pin { cursor: pointer; transition: transform 0.15s ease; transform-box: fill-box; transform-origin: center; }
+    .map-pin:hover { transform: scale(1.22); }
   </style>
 </head>
 <body class="antialiased m-0 p-0">
@@ -67,7 +69,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Notre escapade à Madère</h1>
           <p class="text-xs sm:text-sm text-white/90 mt-1 max-w-2xl">
-            Programme adapté à nos deux logements (Madalena do Mar &amp; São Vicente) et croisé avec la météo de la semaine — 1 activité le matin, 1 l'après-midi, bonnes tables locales et zéro piège à touristes.
+            Programme adapté à nos deux logements (Madalena do Mar &amp; São Vicente) et croisé avec la météo — 1 activité le matin, 1 l'après-midi, repas locaux par journée, plans B « au cas où » et carte des temps de route.
           </p>
         </div>
       </div>
@@ -107,14 +109,17 @@
       <button data-tab="programme" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 bdr-pri whitespace-nowrap">
         Programme (7j)
       </button>
+      <button data-tab="carte" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent txt-muted whitespace-nowrap">
+        🗺️ Carte &amp; Temps de route
+      </button>
       <button data-tab="restos" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent txt-muted whitespace-nowrap">
-        Bonnes tables &amp; 24 soir
+        🍽️ Bonnes tables &amp; 24 soir
       </button>
       <button data-tab="incontournables" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent txt-muted whitespace-nowrap">
         Les 8 incontournables
       </button>
       <button data-tab="absents" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent txt-muted whitespace-nowrap">
-        Classiques non inclus
+        Au cas où / Classiques
       </button>
       <button data-tab="pratique" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent txt-muted whitespace-nowrap">
         Météo &amp; Checklist
@@ -123,18 +128,153 @@
 
     <!-- TAB 1: PROGRAMME -->
     <section id="tab-programme" class="space-y-5">
-      <div class="flex flex-wrap items-center gap-2">
-        <button data-zone="all" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-pri">Toute la semaine (7j)</button>
-        <button data-zone="sud" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Sud · Madalena do Mar (21–23)</button>
-        <button data-zone="nord" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Transfert &amp; Nord · São Vicente (24–26)</button>
-        <button data-zone="depart" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Dimanche départ (27)</button>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-zone="all" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-pri">Toute la semaine (7j)</button>
+          <button data-zone="sud" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Sud · Madalena do Mar (21–23)</button>
+          <button data-zone="nord" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Transfert &amp; Nord · São Vicente (24–26)</button>
+          <button data-zone="depart" class="zone-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Dimanche départ (27)</button>
+        </div>
+        <span class="text-xs txt-muted">Astuce : cliquez sur <strong>🍽️ Repas</strong> ou <strong>💡 Au cas où</strong> dans chaque journée</span>
       </div>
       <div id="days-container" class="space-y-5"></div>
     </section>
 
-    <!-- TAB 2: BONNES TABLES & REVEILLON -->
+    <!-- TAB 2: CARTE & TEMPS DE ROUTE -->
+    <section id="tab-carte" class="hidden space-y-5">
+      <div class="surf-card border rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold">Carte interactive de Madère &amp; temps de route</h3>
+            <p class="text-xs txt-muted mt-0.5">Filtrez par journée pour visualiser les trajets depuis votre logement, ou cliquez sur un point pour voir le temps de route et ouvrir Google Maps.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-amber-500 inline-block"></span> Logements</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-600 inline-block"></span> Étapes du programme</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-violet-500 inline-block"></span> Options « Au cas où »</span>
+          </div>
+        </div>
+
+        <!-- Map Day Filter Pills -->
+        <div id="map-day-filters" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- SVG Map + Detail Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-8 rounded-xl overflow-hidden border bdr-base bg-[#0c4a6e]/10 dark:bg-[#0c4a6e]/25 relative">
+            <svg id="madeira-svg" viewBox="0 0 820 420" class="w-full h-auto block select-none" role="img" aria-label="Carte interactive de Madère">
+              <defs>
+                <linearGradient id="oceanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.16" />
+                  <stop offset="100%" stop-color="#0369a1" stop-opacity="0.28" />
+                </linearGradient>
+                <linearGradient id="islandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#15803d" stop-opacity="0.88" />
+                  <stop offset="50%" stop-color="#166534" stop-opacity="0.92" />
+                  <stop offset="100%" stop-color="#4d7c0f" stop-opacity="0.88" />
+                </linearGradient>
+              </defs>
+
+              <!-- Ocean backdrop -->
+              <rect x="0" y="0" width="820" height="420" fill="url(#oceanGrad)" />
+              <!-- Subtle grid lines -->
+              <g stroke="currentColor" stroke-opacity="0.06" stroke-width="1">
+                <line x1="0" y1="105" x2="820" y2="105" />
+                <line x1="0" y1="210" x2="820" y2="210" />
+                <line x1="0" y1="315" x2="820" y2="315" />
+                <line x1="205" y1="0" x2="205" y2="420" />
+                <line x1="410" y1="0" x2="410" y2="420" />
+                <line x1="615" y1="0" x2="615" y2="420" />
+              </g>
+
+              <!-- Compass & Ocean Labels -->
+              <text x="24" y="34" font-size="12" font-weight="600" fill="currentColor" opacity="0.45">OCÉAN ATLANTIQUE · CÔTE NORD</text>
+              <text x="24" y="402" font-size="12" font-weight="600" fill="currentColor" opacity="0.45">CÔTE SUD (PLUS ENSOLEILLÉE)</text>
+              <g transform="translate(768, 44)" opacity="0.55" fill="currentColor">
+                <circle cx="0" cy="0" r="18" fill="none" stroke="currentColor" stroke-width="1.2" />
+                <polygon points="0,-13 4,-2 0,-5 -4,-2" />
+                <text x="0" y="-17" text-anchor="middle" font-size="10" font-weight="700">N</text>
+              </g>
+
+              <!-- Madeira Island Silhouette (geographically proportional W→E: Ponta do Pargo to Ponta de São Lourenço) -->
+              <path
+                d="M 78,225
+                   C 76,195 96,155 128,128
+                   C 155,105 186,98 228,108
+                   C 265,116 302,126 346,120
+                   C 392,114 432,102 478,108
+                   C 516,113 552,126 588,150
+                   C 618,170 644,192 678,200
+                   C 710,206 742,194 768,204
+                   C 782,210 778,224 756,226
+                   C 726,228 696,224 666,242
+                   C 636,260 612,286 580,300
+                   C 542,316 498,324 452,324
+                   C 408,324 368,312 328,298
+                   C 286,284 244,274 198,268
+                   C 152,262 108,256 84,242
+                   Z"
+                fill="url(#islandGrad)"
+                stroke="#064e3b"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+              />
+
+              <!-- Central Mountain Ridge Accent -->
+              <path
+                d="M 210,185 Q 330,178 440,188 T 540,185"
+                fill="none"
+                stroke="#ffffff"
+                stroke-opacity="0.22"
+                stroke-width="14"
+                stroke-linecap="round"
+              />
+              <text x="415" y="192" text-anchor="middle" font-size="11" font-weight="600" fill="#ffffff" opacity="0.65">MASSIF CENTRAL (1 800 m)</text>
+
+              <!-- Dynamic Route Lines Layer -->
+              <g id="map-routes"></g>
+
+              <!-- Dynamic Pins Layer -->
+              <g id="map-pins"></g>
+            </svg>
+          </div>
+
+          <!-- Selected Pin Detail Card -->
+          <div id="map-detail" class="lg:col-span-4 surf-bg border rounded-xl p-4 space-y-3">
+            <div class="text-xs font-semibold uppercase tracking-wide txt-pri">Sélectionnez un point sur la carte</div>
+            <p class="text-xs sm:text-sm txt-muted">
+              Cliquez sur n'importe quel marqueur (logement, randonnée ou plan B) pour afficher le temps de route exact depuis votre base du moment et ouvrir l'itinéraire dans Google Maps.
+            </p>
+            <div class="pt-2 border-t bdr-base space-y-1.5 text-xs txt-muted">
+              <div><strong>Traversée Sud ↔ Nord :</strong> ~35–40 min par la voie rapide en tunnel (VE4).</div>
+              <div><strong>Madalena do Mar ↔ Aéroport :</strong> ~35 min.</div>
+              <div><strong>São Vicente ↔ Aéroport :</strong> ~40 min.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drive Times Matrix Table -->
+      <div class="surf-card border rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-base font-bold">Récapitulatif des temps de route (en voiture)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b bdr-base txt-muted">
+                <th class="py-2 pr-3 font-medium">Lieu de visite</th>
+                <th class="py-2 px-3 font-medium">Jour prévu</th>
+                <th class="py-2 px-3 font-medium">Depuis Madalena do Mar</th>
+                <th class="py-2 px-3 font-medium">Depuis São Vicente</th>
+                <th class="py-2 pl-3 font-medium">GPS</th>
+              </tr>
+            </thead>
+            <tbody id="drive-table-body" class="divide-y bdr-base"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BONNES TABLES & REVEILLON -->
     <section id="tab-restos" class="hidden space-y-5">
-      <!-- Special Dec 24 Banner -->
       <div class="surf-card border-2 bdr-pri rounded-2xl p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -174,7 +314,6 @@
         </div>
       </div>
 
-      <!-- Filter Midis / Soirs -->
       <div class="flex flex-wrap items-center gap-2">
         <button data-meal="all" class="meal-btn px-3 py-1.5 rounded-full text-xs font-medium surf-pri">Toutes les adresses</button>
         <button data-meal="midi" class="meal-btn px-3 py-1.5 rounded-full text-xs font-medium surf-card border">Idées pour le Midi</button>
@@ -184,7 +323,7 @@
       <div id="restos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 3: INCONTOURNABLES -->
+    <!-- TAB 4: INCONTOURNABLES -->
     <section id="tab-incontournables" class="hidden space-y-4">
       <p class="text-sm txt-muted">
         Les 8 expériences nature &amp; paysages les plus marquantes de la semaine — toutes accessibles sans randonnée extrême. Cliquez sur une photo pour l'agrandir.
@@ -192,18 +331,18 @@
       <div id="highlights-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 4: CLASSIQUES NON INCLUS -->
+    <!-- TAB 5: AU CAS OU / CLASSIQUES NON INCLUS -->
     <section id="tab-absents" class="hidden space-y-4">
       <div class="surf-card border rounded-2xl p-4 sm:p-5 space-y-2">
-        <h3 class="text-base font-bold">Ce qu'on ne verra PAS dans ce programme (pour arbitrer)</h3>
+        <h3 class="text-base font-bold">Options « Au cas où » &amp; classiques non inclus</h3>
         <p class="text-xs sm:text-sm txt-muted">
-          Voici les grands classiques de Madère volontairement laissés de côté (rythme tranquille, peu de ville, ou site fermé). Ça permet de voir d'un coup d'œil si l'un d'eux vous tente finalement !
+          Toutes les idées de secours (météo couverte, temps libre ou envie de changer) et les grands classiques volontairement mis de côté pour garder un rythme agréable.
         </p>
       </div>
       <div id="missed-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB 5: METEO & CHECKLIST -->
+    <!-- TAB 6: METEO & CHECKLIST -->
     <section id="tab-pratique" class="hidden space-y-5">
       <div class="surf-card border rounded-2xl p-4 sm:p-5 space-y-3">
         <div>
@@ -291,7 +430,15 @@
           { period: "Arrivée & Installation (14h)", title: "Route aéroport → Madalena do Mar", duration: "35 min de route", pr: null,
             desc: "Récupération de la voiture à l'aéroport, puis route côtière facile jusqu'à Madalena do Mar (check-in dès 14h00)." },
           { period: "Après-midi (2 petites étapes)", title: "Rota da Banana (RB2) + coucher de soleil à Ponta do Sol", duration: "45 min de marche + fin d'aprem", pr: "Gratuit",
-            desc: "Juste derrière le logement, le sentier RB2 Vereda do Nateiro serpente dans les bananeraies en terrasses. Enchaînez avec un apéro/tapas au coucher du soleil à Ponta do Sol (5 min de route, ex. The Old Pharmacy)." }
+            desc: "Juste derrière le logement, le sentier RB2 Vereda do Nateiro serpente dans les bananeraies en terrasses. Enchaînez avec un verre au coucher du soleil à Ponta do Sol (5 min de route), le village le plus ensoleillé de l'île." }
+        ],
+        meals: [
+          { type: "Midi (si arrivée tôt)", name: "Adega Moniz (Santa Cruz · 4,7★) ou O Ideal (Paul do Mar · 4,7★)", desc: "Petiscos rapides près de l'aéroport en sortant, ou poisson grillé face à l'océan à Paul do Mar (15 min après Madalena).", maps: "https://www.google.com/maps/search/?api=1&query=Restaurante+O+Ideal+Paul+do+Mar+Madeira" },
+          { type: "Soir", name: "The Old Pharmacy (Ponta do Sol · 4,5★) ou A Poita (Madalena do Mar · 4,3★)", desc: "Tapas madériennes & poncha dans une ancienne pharmacie à 5 min (The Old Pharmacy), ou dîner sans voiture au village (A Poita, ouvert le lundi ; note : A Taberna est fermée le lundi).", maps: "https://www.google.com/maps/search/?api=1&query=The+Old+Pharmacy+Ponta+do+Sol+Madeira" }
+        ],
+        backups: [
+          { title: "Cascade dos Anjos dès le 1er soir", desc: "À 5 min en voiture entre Madalena do Mar et Ponta do Sol : superbe lumière dorée en fin d'après-midi." },
+          { title: "Courses au Pingo Doce (Calheta ou Ribeira Brava)", desc: "Pratique sur la route pour les petits-déjeuners et pique-niques des randonnées." }
         ]
       },
       {
@@ -303,9 +450,17 @@
         imageCaption: "Le cirque verdoyant et les 25 cascades de la Levada das 25 Fontes à Rabaçal",
         slots: [
           { period: "Matin", title: "Levada das 25 Fontes & Cascade du Risco (PR6)", duration: "2h30 – 3h A/R · 25 min de route", pr: "PR6 · SIMplifica 4,50 €",
-            desc: "Arrivez avant 9h30 pour savourer le calme de la forêt de fougères arborescentes, la grande cascade du Risco, puis le lagon émeraude entouré de 25 fines sources. Déjeuner typique conseillé ensuite à Calheta Green (4,7★)." },
+            desc: "Arrivez avant 9h30 pour savourer le calme de la forêt de fougères arborescentes, la grande cascade du Risco, puis le lagon émeraude entouré de 25 fines sources. Navette dispo pour éviter la remontée goudronnée." },
           { period: "Après-midi (2 petites étapes)", title: "Jardim do Mar & Cascade dos Anjos", duration: "Balade 1h + arrêts photo", pr: "Gratuit",
-            desc: "Flânerie dans les ruelles piétonnes fleuries de Jardim do Mar face aux vagues, puis arrêt photo à la cascade dos Anjos sur l'ancienne route côtière. Le soir : A Taberna Madalena do Mar (à 2 min à pied)." }
+            desc: "Flânerie dans les ruelles piétonnes fleuries de Jardim do Mar face aux vagues, puis arrêt photo à la cascade dos Anjos qui tombe sur l'ancienne route côtière." }
+        ],
+        meals: [
+          { type: "Midi", name: "Calheta Green (Estreito da Calheta · 4,7★)", desc: "Juste en redescendant de Rabaçal : cuisine familiale madérienne, excellente espetada, terrasse ou cheminée. Ouvert le mardi dès 12h.", maps: "https://www.google.com/maps/search/?api=1&query=Calheta+Green+Madeira" },
+          { type: "Soir", name: "A Taberna Madalena do Mar (4,5★) ou O Forno (Ponta do Pargo · 4,7★)", desc: "À 2 min à pied de votre logement (A Taberna, rouvert le mardi !) ou grillades au feu de bois si vous poussez au phare de Ponta do Pargo.", maps: "https://www.google.com/maps/search/?api=1&query=A+Taberna+Madalena+do+Mar+Madeira" }
+        ],
+        backups: [
+          { title: "Phare de Ponta do Pargo (pointe Ouest)", desc: "À 20 min de Jardim do Mar : falaises sauvages de 300 m et l'un des plus beaux couchers de soleil de Madère (dîner possible à O Farolim 4,7★)." },
+          { title: "Sortie bateau Dauphins & Baleines depuis Calheta", desc: "Si vous préférez la mer l'après-midi : départs en catamaran/zodiac à 10 min de Madalena do Mar (~2h30)." }
         ]
       },
       {
@@ -317,9 +472,17 @@
         imageCaption: "Falaises volcaniques ocres et sentier côtier de la Ponta de São Lourenço (PR8)",
         slots: [
           { period: "Matin", title: "Ponta de São Lourenço (PR8)", duration: "2h30 – 3h A/R (ou 1h30 court) · 50 min de route", pr: "PR8 · SIMplifica 4,50 €",
-            desc: "Un décor volcanique semi-aride spectaculaire, entouré par l'océan des deux côtés. Version courte possible jusqu'au 1er grand belvédère + arrêt express au Miradouro da Ponta do Rosto. Déjeuner vers Santa Cruz (Taberna do Petisco ou Adega Moniz)." },
+            desc: "Un décor volcanique semi-aride spectaculaire, entouré par l'océan des deux côtés. Version courte possible jusqu'au 1er grand belvédère + arrêt express au Miradouro da Ponta do Rosto." },
           { period: "Après-midi (sur le retour)", title: "Cabo Girão & port de Câmara de Lobos", duration: "2 arrêts de 45 min", pr: "Cabo Girão ~2 €",
-            desc: "Pause au petit port de pêche coloré de Câmara de Lobos, puis plateforme vitrée de Cabo Girão (580 m). Dîner d'espetada authentique chez O Polar (4,8★) ou As Vides (4,5★) avant de rentrer." }
+            desc: "Pause au petit port de pêche coloré de Câmara de Lobos, puis plateforme vitrée de Cabo Girão (580 m au-dessus des terrasses cultivées)." }
+        ],
+        meals: [
+          { type: "Midi", name: "Taberna do Petisco (4,6★) ou Adega Moniz (4,7★) à Santa Cruz", desc: "Sur la route du retour de Ponta de São Lourenço (15 min) : poulpe, petiscos locaux, bolo do caco et poncha à prix doux.", maps: "https://www.google.com/maps/search/?api=1&query=Taberna+do+Petisco+Santa+Cruz+Madeira" },
+          { type: "Soir", name: "Restaurante O Polar (4,8★) ou As Vides (4,5★) — Estreito de Câmara de Lobos", desc: "Les deux temples 100 % locaux de la vraie espetada (bœuf grillé sur broche de laurier avec milho frito et bolo do caco). Sur votre route après Cabo Girão !", maps: "https://www.google.com/maps/search/?api=1&query=Restaurante+O+Polar+Camara+de+Lobos+Madeira" }
+        ],
+        backups: [
+          { title: "Noite do Mercado (23 déc. soir à Funchal)", desc: "Tradition unique de Madère ! Le 23 décembre au soir, les rues autour du marché de Funchal deviennent piétonnes avec chants de Noël, stands de poncha et ambiance ultra festive (très animé !)." },
+          { title: "Plage de sable doré de Machico", desc: "Arrêt détente de 30 min juste après Ponta de São Lourenço si vous avez envie d'un café face à la baie." }
         ]
       },
       {
@@ -331,9 +494,17 @@
         imageCaption: "Sentier de crête au Pico do Arieiro (1 818 m) au-dessus de la mer de nuages",
         slots: [
           { period: "Matin (après check-out 11h)", title: "Pico do Arieiro (1 818 m) — balade au Ninho da Manta", duration: "45 min A/R · 50 min de route", pr: "PR1 court · SIMplifica 4,50 €",
-            desc: "Accès direct en voiture au sommet ! Marchez 20 min jusqu'au belvédère du Ninho da Manta (ou Pedra Rija) face aux pics volcaniques. Si la webcam NetMadeira montre du brouillard, passez plutôt par Eira do Serrado." },
-          { period: "Après-midi & Soirée du 24", title: "Vereda dos Balcões (PR11) & arrivée à São Vicente", duration: "45 min A/R tout plat", pr: "PR11 · SIMplifica 4,50 €",
-            desc: "Sentier forestier tout plat depuis Ribeiro Frio jusqu'au balcon face aux plus hauts sommets. Installation à São Vicente puis dîner du Réveillon (voir onglet Bonnes tables : Quinta do Furão ou table locale réservée)." }
+            desc: "Accès direct en voiture au sommet ! Marchez 20 min jusqu'au belvédère du Ninho da Manta (ou Pedra Rija) face aux pics volcaniques. Vérifiez la webcam NetMadeira le matin." },
+          { period: "Après-midi", title: "Vereda dos Balcões (PR11) & arrivée à São Vicente", duration: "45 min A/R tout plat", pr: "PR11 · SIMplifica 4,50 €",
+            desc: "Sentier forestier tout plat depuis Ribeiro Frio jusqu'au balcon face aux plus hauts sommets. Descente ensuite vers la côte nord et installation à Vargem / São Vicente." }
+        ],
+        meals: [
+          { type: "Midi", name: "Abrigo do Pastor (Camacha · 4,6★) ou Ribeiro Frio Restaurant", desc: "Cuisine de montagne réconfortante près de la route du Pico do Arieiro (Abrigo do Pastor, institution locale) ou truite fraîche à Ribeiro Frio.", maps: "https://www.google.com/maps/search/?api=1&query=Abrigo+do+Pastor+Madeira" },
+          { type: "Soir (🎄 Réveillon — réserver vite !)", name: "Quinta do Furão (Santana · 4,8★) ou Calamar / Brasa Viva (São Vicente · 4,5★)", desc: "Quinta do Furão propose un dîner de Réveillon gastronomique (~90 €/pers., tél. +351 291 570 100). Sinon vérifiez les horaires du 24 chez Calamar (+351 291 846 641) ou Brasa Viva (+351 968 670 083), ou réveillon cosy dans la cuisine de la guesthouse.", maps: "https://www.google.com/maps/search/?api=1&query=Quinta+do+Furao+Santana+Madeira" }
+        ],
+        backups: [
+          { title: "Plan B météo : Eira do Serrado & Vallée des Nonnes (Curral das Freiras)", desc: "Si le Pico do Arieiro est bouché dans le brouillard, bifurquez vers le belvédère d'Eira do Serrado qui domine un ancien cratère impressionnant (spécialités à la châtaigne)." },
+          { title: "Halte Poncha à la Taberna da Poncha (Serra de Água)", desc: "Sur la route directe Sud → Nord par le tunnel d'Encumeada : le bar à poncha le plus authentique de l'île (4,7★)." }
         ]
       },
       {
@@ -348,6 +519,14 @@
             desc: "Plateau d'altitude parsemé de lauriers centenaires aux branches tordues et couvertes de mousse, classé UNESCO. Promenade libre et plate sur les pelouses au milieu des vaches en liberté." },
           { period: "Après-midi (2 petites étapes)", title: "Piscines de Porto Moniz & plage de sable noir de Seixal", duration: "Route panoramique + 2 arrêts d'1h", pr: "Gratuit",
             desc: "Descente vers Porto Moniz (piscines naturelles de lave), puis retour par la superbe route côtière nord : rochers de Ribeira da Janela, plage de sable noir de Seixal au pied des falaises vertes et cascade Véu da Noiva." }
+        ],
+        meals: [
+          { type: "Midi (Noël)", name: "Casa de Pasto Justiniano (Seixal · 4,7★) ou Polo Norte (Porto Moniz)", desc: "Justiniano est la pépite ultra authentique de la côte nord (appeler +351 962 430 665 pour confirmer l'ouverture le 25 déc.). Alternative : Polo Norte ou Aqua Natura à Porto Moniz.", maps: "https://www.google.com/maps/search/?api=1&query=Casa+de+Pasto+Justiniano+Seixal+Madeira" },
+          { type: "Soir", name: "Restaurante Calamar (São Vicente · 4,5★) ou Clube Naval do Seixal", desc: "Poissons frais de l'Atlantique à 5 min de Vargem (Calamar), ou poisson grillé tout simple au ras des vagues sur le petit port de Seixal.", maps: "https://www.google.com/maps/search/?api=1&query=Restaurante+Calamar+Sao+Vicente+Madeira" }
+        ],
+        backups: [
+          { title: "Téléphérique d'Achadas da Cruz (Nord-Ouest)", desc: "À 15 min après Porto Moniz : l'un des téléphériques les plus raides d'Europe descendant vers une petite plaine isolée (fajã) face aux vagues. Super bonus si vous n'avez pas le vertige !" },
+          { title: "Miradouro da Ribeira da Janela", desc: "Arrêt de 15 min entre Porto Moniz et Seixal pour admirer les énormes aiguilles volcaniques qui surgissent de l'océan." }
         ]
       },
       {
@@ -359,9 +538,17 @@
         imageCaption: "Sentier plat de la Levada do Caldeirão Verde (PR9) dans la forêt primaire",
         slots: [
           { period: "Matin", title: "Levada do Caldeirão Verde (PR9)", duration: "3h30 A/R (ou demi-tour libre) · 35 min de route", pr: "PR9 · SIMplifica 4,50 €",
-            desc: "Au départ de Queimadas, la plus emblématique des levadas plates : parois moussues, petites cascades et 4 courts tunnels (lampe utile) jusqu'au cirque et sa cascade de 100 m. Déjeuner conseillé : Cantinho da Serra ou Marcel's Bistro." },
+            desc: "Au départ de Queimadas, la plus emblématique des levadas plates : parois moussues, petites cascades et 4 courts tunnels (lampe utile) jusqu'au cirque et sa cascade de 100 m." },
           { period: "Après-midi", title: "Maisons de Santana & belvédères du Nord", duration: "1h30 – 2h tranquilles", pr: "Gratuit",
-            desc: "Maisons triangulaires traditionnelles au toit de chaume à Santana, puis halte contemplative sur les falaises de Rocha do Navio ou São Cristóvão. Dernier dîner local à São Vicente (Brasa Viva + poncha chez Venda Nova)." }
+            desc: "Maisons triangulaires traditionnelles au toit de chaume à Santana, puis halte contemplative sur les falaises de Rocha do Navio ou São Cristóvão." }
+        ],
+        meals: [
+          { type: "Midi", name: "Cantinho da Serra (Santana) ou Marcel's Bistro (Santana · 4,6★) ou O Lavrador (São Vicente · 4,7★)", desc: "Ragoûts mijotés en pot de terre (Cantinho da Serra), cuisine fraîche locale (Marcel's Bistro), ou vue vallée à São Vicente (O Lavrador, ouvert jusqu'à 18h30).", maps: "https://www.google.com/maps/search/?api=1&query=Marcel's+Bistro+Santana+Madeira" },
+          { type: "Soir", name: "Churrascaria Brasa Viva (4,5★) + poncha chez Venda Nova (São Vicente)", desc: "Dernier dîner local : excellente espetada familiale à 5 min du logement, suivi d'une poncha chez Venda Nova, le vrai bar des habitants.", maps: "https://www.google.com/maps/search/?api=1&query=Churrascaria+Brasa+Viva+Sao+Vicente+Madeira" }
+        ],
+        backups: [
+          { title: "PR1.2 Vereda do Pico Ruivo (depuis Achada do Teixeira)", desc: "Si le ciel est grand bleu et que vous voulez atteindre le toit de Madère (1 862 m) sans faire le difficile PR1 : seulement 1h30–2h A/R accessible depuis Santana !" },
+          { title: "Miradouro do Guindaste & distillerie de rhum de Porto da Cruz", desc: "Passerelles en verre sur la côte nord-est + visite gratuite de l'ancienne distillerie Engenhos do Norte (à 15 min de Santana)." }
         ]
       },
       {
@@ -375,10 +562,74 @@
           { period: "Matin (avant le vol)", title: "Jardim Tropical Monte Palace (sans la foule du centre-ville)", duration: "1h30 – 2h · 35 min depuis São Vicente", pr: "Entrée ~15 €",
             desc: "Accès direct en voiture sur les hauteurs de Monte sans entrer dans le centre urbain : bassins de carpes koï, ponts japonais, azulejos et vues sur l'océan." },
           { period: "Midi (avant l'aéroport)", title: "Cristo Rei de Garajau & dernier déjeuner poisson", duration: "30 min + déjeuner · à 10 min de l'aéroport", pr: "Gratuit",
-            desc: "Dernier promontoire panoramique au-dessus de l'océan turquoise au Cristo Rei, puis déjeuner de poisson frais chez A Traineira (Caniço, 4,6★, ouvert le dimanche) juste avant de rendre la voiture." }
+            desc: "Dernier promontoire panoramique au-dessus de l'océan turquoise au Cristo Rei, puis déjeuner de poisson frais à 10 min de l'aéroport avant de rendre la voiture." }
+        ],
+        meals: [
+          { type: "Midi (avant l'avion)", name: "A Traineira (Caniço · 4,6★) ou O Professor (Santa Cruz)", desc: "A Traineira est ouvert le dimanche dès 12h (à 2 min du Cristo Rei et 10 min de l'aéroport) : super poissons frais & cataplana. Alternative express à 5 min de l'aéroport : O Professor à Santa Cruz.", maps: "https://www.google.com/maps/search/?api=1&query=Restaurante+A+Traineira+Canico+Madeira" }
+        ],
+        backups: [
+          { title: "Descente en traîneaux d'osier (Carros de Cesto)", desc: "Juste à la sortie du Jardin Monte Palace ! 10 min de descente folklorique sur le bitume (~35 €), facile à tester si la file est courte." },
+          { title: "Passage express au centre de Funchal (Zona Velha)", desc: "Si vous avez du rab : 45 min dans la Rua de Santa Maria (portes peintes) et au Mercado dos Lavradores." }
         ]
       }
     ];
+
+    // Map Points (x, y mapped to viewBox 820x420 matching Madeira geography)
+    const MAP_POINTS = [
+      { id: "madalena", name: "Base Sud : Madalena do Mar", type: "base", day: "all", x: 256, y: 274,
+        fromSud: "Sur place (0 min)", fromNord: "35 min", desc: "Votre Airbnb du 21 au 24 déc. + départ de la Rota da Banana (RB2) juste derrière.", maps: "Madalena+do+Mar+Madeira" },
+      { id: "saovicente", name: "Base Nord : São Vicente (Vargem)", type: "base", day: "all", x: 344, y: 142,
+        fromSud: "35 min", fromNord: "Sur place (0 min)", desc: "Votre logement du 24 au 27 déc. (North View Guesthouse), très central sur la côte nord.", maps: "Estrada+do+Loural+4+Sao+Vicente+Madeira" },
+      { id: "aeroport", name: "Aéroport de Madère (FNC) & Santa Cruz", type: "base", day: "all", x: 604, y: 272,
+        fromSud: "35 min", fromNord: "40 min", desc: "Arrivée lundi 21, départ dimanche 27 après-midi. Bonnes tables à Santa Cruz à 5 min.", maps: "Aeroporto+da+Madeira" },
+
+      { id: "pontadosol", name: "Ponta do Sol & Cascade dos Anjos", type: "stop", day: "lun-21", x: 294, y: 286,
+        fromSud: "5 min", fromNord: "30 min", desc: "Lun. 21 aprem : le village le plus ensoleillé de Madère, apéro au coucher du soleil.", maps: "Ponta+do+Sol+Madeira" },
+      { id: "rabacal", name: "Rabaçal — 25 Fontes & Risco (PR6)", type: "stop", day: "mar-22", x: 222, y: 204,
+        fromSud: "25 min", fromNord: "35 min", desc: "Mar. 22 matin : 2h30–3h A/R, cirque de 25 cascades et forêt de fougères géantes.", maps: "Rabacal+25+Fontes+Madeira" },
+      { id: "jardimdomar", name: "Jardim do Mar & Paul do Mar", type: "stop", day: "mar-22", x: 162, y: 248,
+        fromSud: "15 min", fromNord: "45 min", desc: "Mar. 22 aprem : ruelles piétonnes fleuries face aux vagues + resto O Ideal.", maps: "Jardim+do+Mar+Madeira" },
+      { id: "saolourenco", name: "Ponta de São Lourenço (PR8)", type: "stop", day: "mer-23", x: 742, y: 214,
+        fromSud: "50 min", fromNord: "50 min", desc: "Mer. 23 matin : péninsule volcanique ocre spectaculaire (1h30 à 3h A/R).", maps: "Ponta+de+Sao+Lourenco+Madeira" },
+      { id: "cabogirao", name: "Cabo Girão & Câmara de Lobos", type: "stop", day: "mer-23", x: 408, y: 314,
+        fromSud: "20 min", fromNord: "30 min", desc: "Mer. 23 aprem : port de pêche coloré, plateforme vitrée à 580 m & dîner d'espetada.", maps: "Cabo+Girao+Madeira" },
+      { id: "picoarieiro", name: "Pico do Arieiro (1 818 m)", type: "stop", day: "jeu-24", x: 472, y: 204,
+        fromSud: "50 min", fromNord: "45 min", desc: "Jeu. 24 matin : accès voiture au sommet + 45 min A/R jusqu'au Ninho da Manta.", maps: "Pico+do+Arieiro+Madeira" },
+      { id: "balcoes", name: "Vereda dos Balcões (PR11)", type: "stop", day: "jeu-24", x: 526, y: 194,
+        fromSud: "55 min", fromNord: "35 min", desc: "Jeu. 24 aprem : 45 min A/R tout plat face aux plus hauts sommets de l'île.", maps: "Vereda+dos+Balcoes+Ribeiro+Frio+Madeira" },
+      { id: "fanal", name: "Forêt de Fanal (UNESCO)", type: "stop", day: "ven-25", x: 238, y: 158,
+        fromSud: "35 min", fromNord: "25 min", desc: "Ven. 25 matin : lauriers centenaires moussus dans la brume, balade libre et plate.", maps: "Fanal+Forest+Madeira" },
+      { id: "portomoniz", name: "Porto Moniz (Piscines naturelles)", type: "stop", day: "ven-25", x: 162, y: 112,
+        fromSud: "50 min", fromNord: "20 min", desc: "Ven. 25 aprem : bassins naturels de lave volcanique face aux vagues de l'Atlantique.", maps: "Porto+Moniz+Natural+Swimming+Pools+Madeira" },
+      { id: "seixal", name: "Seixal (Plage noire & Véu da Noiva)", type: "stop", day: "ven-25", x: 266, y: 120,
+        fromSud: "40 min", fromNord: "12 min", desc: "Ven. 25 aprem : plage de sable noir au pied des falaises vertes + resto Justiniano.", maps: "Praia+do+Porto+do+Seixal+Madeira" },
+      { id: "caldeirao", name: "Caldeirão Verde (PR9 · Queimadas)", type: "stop", day: "sam-26", x: 486, y: 146,
+        fromSud: "55 min", fromNord: "35 min", desc: "Sam. 26 matin : levada plate emblématique dans la forêt primaire (tunnels & cascade).", maps: "Parque+Florestal+das+Queimadas+Madeira" },
+      { id: "santana", name: "Santana & Rocha do Navio", type: "stop", day: "sam-26", x: 534, y: 128,
+        fromSud: "55 min", fromNord: "30 min", desc: "Sam. 26 aprem : maisons traditionnelles au toit de chaume + falaises (+ Quinta do Furão).", maps: "Santana+Madeira" },
+      { id: "monte", name: "Monte Palace & Cristo Rei (Funchal)", type: "stop", day: "dim-27", x: 516, y: 304,
+        fromSud: "30 min", fromNord: "35 min", desc: "Dim. 27 matin : jardin tropical panoramique sans entrer dans le centre + Cristo Rei à 10 min de l'aéroport.", maps: "Monte+Palace+Madeira" },
+
+      // Backup / Au cas où points
+      { id: "pontadopargo", name: "Au cas où : Phare de Ponta do Pargo", type: "backup", day: "mar-22", x: 96, y: 212,
+        fromSud: "25 min", fromNord: "45 min", desc: "Bonus mar. 22 : extrémité ouest sauvage, falaises de 300 m et coucher de soleil.", maps: "Farol+da+Ponta+do+Pargo+Madeira" },
+      { id: "achadas", name: "Au cas où : Téléphérique d'Achadas da Cruz", type: "backup", day: "ven-25", x: 118, y: 146,
+        fromSud: "50 min", fromNord: "30 min", desc: "Bonus ven. 25 : téléphérique vertigineux vers une fajã sauvage au bord de l'océan.", maps: "Teleferico+das+Achadas+da+Cruz+Madeira" },
+      { id: "curral", name: "Au cas où : Curral das Freiras / Eira do Serrado", type: "backup", day: "jeu-24", x: 432, y: 244,
+        fromSud: "35 min", fromNord: "40 min", desc: "Plan B jeu. 24 si brouillard au Pico do Arieiro : village encaissé dans un ancien cratère.", maps: "Eira+do+Serrado+Madeira" },
+      { id: "picoruivo", name: "Au cas où : PR1.2 Pico Ruivo (Achada do Teixeira)", type: "backup", day: "sam-26", x: 462, y: 170,
+        fromSud: "1h05", fromNord: "40 min", desc: "Bonus sam. 26 : accès facile (1h30–2h A/R) au point culminant de Madère (1 862 m).", maps: "Achada+do+Teixeira+Madeira" }
+    ];
+
+    const DAY_ROUTES = {
+      "lun-21": ["aeroport", "madalena", "pontadosol"],
+      "mar-22": ["madalena", "rabacal", "jardimdomar", "madalena"],
+      "mer-23": ["madalena", "saolourenco", "cabogirao", "madalena"],
+      "jeu-24": ["madalena", "picoarieiro", "balcoes", "saovicente"],
+      "ven-25": ["saovicente", "fanal", "portomoniz", "seixal", "saovicente"],
+      "sam-26": ["saovicente", "caldeirao", "santana", "saovicente"],
+      "dim-27": ["saovicente", "monte", "aeroport"]
+    };
 
     const RESTOS = [
       { name: "Restaurante O Ideal", area: "Paul do Mar (Sud-Ouest)", meal: "midi", rating: "4,7★ (2 400+ avis)", price: "€€",
@@ -500,7 +751,7 @@
       weatherStrip.appendChild(btn);
     });
 
-    // Days
+    // Days with clickable Meals & Backup drawers + Jump to Map button
     function renderDays(zoneFilter = "all") {
       const container = document.getElementById("days-container");
       container.innerHTML = "";
@@ -545,13 +796,205 @@
                   `).join("")}
                 </div>
               </div>
+
+              <!-- Action Links Row: Meals, Au cas où, Map -->
+              <div class="pt-3 border-t bdr-base space-y-3">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" class="toggle-meals inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold surf-sec hover:opacity-85 transition">
+                    🍽️ Propositions de repas (${d.meals.length}) <span class="arrow-m">▾</span>
+                  </button>
+                  <button type="button" class="toggle-backups inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold surf-bg border hover:opacity-85 transition">
+                    💡 Au cas où / En bonus (${d.backups.length}) <span class="arrow-b">▾</span>
+                  </button>
+                  <button type="button" class="jump-map inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium txt-pri hover:underline">
+                    🗺️ Voir sur la carte
+                  </button>
+                </div>
+
+                <!-- Expandable Meals Drawer -->
+                <div class="meals-drawer hidden surf-bg border rounded-xl p-3.5 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wide txt-pri">🍽️ Où manger — ${d.shortDay}</span>
+                    <button type="button" class="see-all-restos text-xs txt-pri hover:underline">Voir toutes les adresses →</button>
+                  </div>
+                  ${d.meals.map(m => `
+                    <div class="text-xs space-y-0.5 pb-2 last:pb-0 border-b last:border-b-0 bdr-base">
+                      <div class="flex flex-wrap items-center justify-between gap-1">
+                        <span class="font-bold">${m.type} : ${m.name}</span>
+                        <a href="${m.maps}" target="_blank" rel="noopener" class="txt-pri hover:underline font-medium shrink-0">📍 Maps ↗</a>
+                      </div>
+                      <p class="txt-muted leading-relaxed">${m.desc}</p>
+                    </div>
+                  `).join("")}
+                </div>
+
+                <!-- Expandable Backups Drawer -->
+                <div class="backups-drawer hidden surf-bg border rounded-xl p-3.5 space-y-2">
+                  <div class="text-xs font-bold uppercase tracking-wide txt-pri">💡 Idées « Au cas où » (plan B météo ou bonus)</div>
+                  ${d.backups.map(b => `
+                    <div class="text-xs space-y-0.5">
+                      <div class="font-semibold">• ${b.title}</div>
+                      <p class="txt-muted pl-3">${b.desc}</p>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
             </div>
           </div>
         `;
         card.querySelector(".photo-wrap").addEventListener("click", () => openLightbox(d.image, d.imageCaption));
+        const mealsDrawer = card.querySelector(".meals-drawer");
+        const backupsDrawer = card.querySelector(".backups-drawer");
+        card.querySelector(".toggle-meals").addEventListener("click", () => {
+          mealsDrawer.classList.toggle("hidden");
+          card.querySelector(".arrow-m").textContent = mealsDrawer.classList.contains("hidden") ? "▾" : "▴";
+        });
+        card.querySelector(".toggle-backups").addEventListener("click", () => {
+          backupsDrawer.classList.toggle("hidden");
+          card.querySelector(".arrow-b").textContent = backupsDrawer.classList.contains("hidden") ? "▾" : "▴";
+        });
+        card.querySelector(".see-all-restos").addEventListener("click", () => switchTab("restos"));
+        card.querySelector(".jump-map").addEventListener("click", () => {
+          switchTab("carte");
+          renderMap(d.id);
+        });
         container.appendChild(card);
       });
     }
+
+    // Interactive SVG Map
+    let activeMapDay = "all";
+    const mapDayFilters = document.getElementById("map-day-filters");
+    const mapFilterOptions = [{ id: "all", label: "Toute la semaine" }, ...DAYS.map(d => ({ id: d.id, label: d.shortDay }))];
+
+    function renderMapFilters() {
+      mapDayFilters.innerHTML = "";
+      mapFilterOptions.forEach(opt => {
+        const btn = document.createElement("button");
+        const active = opt.id === activeMapDay;
+        btn.className = active
+          ? "px-2.5 py-1 rounded-full text-xs font-semibold surf-pri"
+          : "px-2.5 py-1 rounded-full text-xs font-medium surf-bg border";
+        btn.textContent = opt.label;
+        btn.onclick = () => renderMap(opt.id);
+        mapDayFilters.appendChild(btn);
+      });
+    }
+
+    function showPinDetail(pt) {
+      const box = document.getElementById("map-detail");
+      const badge = pt.type === "base" ? "🏠 Logement / Aéroport" : pt.type === "backup" ? "💡 Option « Au cas où »" : "📍 Étape du programme";
+      box.innerHTML = `
+        <div class="text-xs font-semibold uppercase tracking-wide txt-pri">${badge}</div>
+        <h4 class="text-base font-bold leading-snug">${pt.name}</h4>
+        <p class="text-xs sm:text-sm txt-muted leading-relaxed">${pt.desc}</p>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t bdr-base text-xs">
+          <div class="surf-card border rounded-lg p-2">
+            <div class="txt-muted">Depuis Madalena</div>
+            <div class="font-bold mt-0.5">🚗 ${pt.fromSud}</div>
+          </div>
+          <div class="surf-card border rounded-lg p-2">
+            <div class="txt-muted">Depuis São Vicente</div>
+            <div class="font-bold mt-0.5">🚗 ${pt.fromNord}</div>
+          </div>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=${pt.maps}" target="_blank" rel="noopener"
+           class="inline-flex items-center justify-center w-full gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold surf-pri hover:opacity-90 transition">
+          Ouvrir dans Google Maps ↗
+        </a>
+      `;
+    }
+
+    function renderMap(dayId = "all") {
+      activeMapDay = dayId;
+      renderMapFilters();
+      const routesLayer = document.getElementById("map-routes");
+      const pinsLayer = document.getElementById("map-pins");
+      routesLayer.innerHTML = "";
+      pinsLayer.innerHTML = "";
+
+      const ns = "http://www.w3.org/2000/svg";
+      const byId = Object.fromEntries(MAP_POINTS.map(p => [p.id, p]));
+
+      // Draw route polyline if a specific day is selected
+      if (dayId !== "all" && DAY_ROUTES[dayId]) {
+        const ids = DAY_ROUTES[dayId];
+        const ptsStr = ids.map(id => `${byId[id].x},${byId[id].y}`).join(" ");
+        const poly = document.createElementNS(ns, "polyline");
+        poly.setAttribute("points", ptsStr);
+        poly.setAttribute("fill", "none");
+        poly.setAttribute("stroke", "#f59e0b");
+        poly.setAttribute("stroke-width", "3.5");
+        poly.setAttribute("stroke-dasharray", "8 6");
+        poly.setAttribute("stroke-linecap", "round");
+        routesLayer.appendChild(poly);
+      }
+
+      // Draw pins
+      MAP_POINTS.forEach(pt => {
+        const isHighlighted = dayId === "all" || pt.day === dayId || pt.type === "base" || (DAY_ROUTES[dayId] && DAY_ROUTES[dayId].includes(pt.id));
+        const g = document.createElementNS(ns, "g");
+        g.setAttribute("class", "map-pin");
+        g.setAttribute("opacity", isHighlighted ? "1" : "0.28");
+
+        const color = pt.type === "base" ? "#f59e0b" : pt.type === "backup" ? "#8b5cf6" : "#0d9488";
+        const r = pt.type === "base" ? 9 : 7.5;
+
+        const circle = document.createElementNS(ns, "circle");
+        circle.setAttribute("cx", pt.x);
+        circle.setAttribute("cy", pt.y);
+        circle.setAttribute("r", r);
+        circle.setAttribute("fill", color);
+        circle.setAttribute("stroke", "#ffffff");
+        circle.setAttribute("stroke-width", "2.2");
+        g.appendChild(circle);
+
+        // Short label for highlighted pins
+        if (isHighlighted) {
+          const shortName = pt.name.replace("Base Sud : ", "").replace("Base Nord : ", "").replace("Au cas où : ", "").split(" (")[0].split(" —")[0];
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", pt.x);
+          label.setAttribute("y", pt.y - r - 5);
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "10.5");
+          label.setAttribute("font-weight", pt.type === "base" ? "700" : "600");
+          label.setAttribute("fill", "currentColor");
+          label.setAttribute("paint-order", "stroke");
+          label.setAttribute("stroke", "var(--card, #ffffff)");
+          label.setAttribute("stroke-width", "3.2");
+          label.textContent = shortName;
+          g.appendChild(label);
+        }
+
+        g.addEventListener("click", () => showPinDetail(pt));
+        pinsLayer.appendChild(g);
+      });
+
+      if (dayId !== "all") {
+        const firstStop = MAP_POINTS.find(p => p.day === dayId && p.type === "stop");
+        if (firstStop) showPinDetail(firstStop);
+      }
+    }
+
+    // Drive Times Table
+    const driveBody = document.getElementById("drive-table-body");
+    const dayMapLabel = Object.fromEntries(DAYS.map(d => [d.id, d.shortDay]));
+    MAP_POINTS.filter(p => p.type !== "base").forEach(pt => {
+      const tr = document.createElement("tr");
+      tr.className = "hover:bg-[var(--secondary,#f1f5f9)]/40 cursor-pointer";
+      tr.innerHTML = `
+        <td class="py-2.5 pr-3 font-semibold">${pt.name}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full surf-sec text-xs">${dayMapLabel[pt.day] || "Bonus"}</span></td>
+        <td class="py-2.5 px-3 whitespace-nowrap">🚗 ${pt.fromSud}</td>
+        <td class="py-2.5 px-3 whitespace-nowrap">🚗 ${pt.fromNord}</td>
+        <td class="py-2.5 pl-3 whitespace-nowrap"><a href="https://www.google.com/maps/search/?api=1&query=${pt.maps}" target="_blank" rel="noopener" class="txt-pri hover:underline font-medium">Maps ↗</a></td>
+      `;
+      tr.addEventListener("click", () => {
+        showPinDetail(pt);
+        document.getElementById("madeira-svg").scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      driveBody.appendChild(tr);
+    });
 
     // Restos
     function renderRestos(mealFilter = "all") {
@@ -670,7 +1113,7 @@
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("txt-muted", !active);
       });
-      ["programme", "restos", "incontournables", "absents", "pratique"].forEach(id => {
+      ["programme", "carte", "restos", "incontournables", "absents", "pratique"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabName);
       });
     }
@@ -715,6 +1158,7 @@
 
     // Init
     renderDays("all");
+    renderMap("all");
     renderRestos("all");
     updateChecklistUI();
   </script>
