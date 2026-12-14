@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Programme Madère — 21 au 27 décembre 2026</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
@@ -32,6 +34,10 @@
         --secondary-fg-fallback: #e2e8f0;
       }
     }
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       background-color: var(--background, var(--bg-fallback));
       color: var(--foreground, var(--fg-fallback));
@@ -51,49 +57,58 @@
     .day-card:hover { transform: translateY(-2px); }
     .photo-zoom { transition: transform 0.35s ease; }
     .photo-wrap:hover .photo-zoom { transform: scale(1.03); }
-    .map-pin { cursor: pointer; transition: transform 0.15s ease; transform-box: fill-box; transform-origin: center; }
-    .map-pin:hover { transform: scale(1.22); }
+    .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
   </style>
 </head>
 <body class="antialiased m-0 p-0">
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div class="max-w-5xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-24 md:pb-8 space-y-5 sm:space-y-6">
 
     <!-- Header -->
     <header class="surf-card border rounded-2xl overflow-hidden shadow-sm">
-      <div class="relative h-56 sm:h-64 w-full overflow-hidden bg-slate-900">
+      <div class="relative h-44 sm:h-64 w-full overflow-hidden bg-slate-900">
         <img id="hero-img" src="https://commons.wikimedia.org/wiki/Special:FilePath/Auf_dem_Weg_zwischen_Pico_do_Areeiro_und_Pico_Ruivo,_Madeira.jpg?width=1200" alt="Crêtes de Madère entre Pico do Arieiro et Pico Ruivo" class="w-full h-full object-cover" />
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent"></div>
-        <div class="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
-          <div class="flex flex-wrap items-center gap-2 text-xs font-medium mb-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">21 – 27 décembre 2026</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">6 nuits · Sud &amp; Nord</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">Vraies photos · Météo · Fêtes de Noël</span>
+        <div class="absolute bottom-0 left-0 right-0 p-4 sm:p-6 text-white">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium mb-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">21 – 27 déc. 2026</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm">Sud &amp; Nord</span>
           </div>
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Notre escapade à Madère</h1>
-          <p class="text-xs sm:text-sm text-white/90 mt-1 max-w-2xl">
-            Programme adapté à nos deux logements (Madalena do Mar &amp; São Vicente) et croisé avec la météo — 1 activité le matin, 1 l'après-midi, repas locaux par journée, fêtes de Noël madériennes et carte des temps de route.
+          <h1 class="text-xl sm:text-3xl font-bold tracking-tight">Notre escapade à Madère</h1>
+          <p class="hidden sm:block text-sm text-white/90 mt-1 max-w-2xl">
+            Programme adapté à nos deux logements (Madalena do Mar &amp; São Vicente) et croisé avec la météo — 1 activité le matin, 1 l'après-midi, repas locaux par journée, fêtes de Noël et carte des temps de route.
           </p>
         </div>
       </div>
 
       <!-- Accommodations Bar -->
       <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x bdr-base text-xs sm:text-sm">
-        <div class="p-4 flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg surf-sec flex items-center justify-center shrink-0 font-semibold">1</div>
-          <div class="min-w-0">
-            <div class="font-semibold">Base Sud : Madalena do Mar</div>
-            <div class="text-xs txt-muted mt-0.5">Lun. 21 déc. (14h) → Jeu. 24 déc. (11h)</div>
-            <div class="text-xs txt-muted">Côte sud-ouest ensoleillée, à 5 min de Ponta do Sol</div>
+        <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg surf-sec flex items-center justify-center shrink-0 font-semibold text-xs">1</div>
+            <div class="min-w-0">
+              <div class="font-semibold truncate">Sud : Madalena do Mar</div>
+              <div class="text-xs txt-muted">Lun. 21 (14h) → Jeu. 24 (11h)</div>
+            </div>
           </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Madalena+do+Mar+Madeira" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg surf-sec text-xs font-semibold shrink-0">📍 GPS</a>
         </div>
-        <div class="p-4 flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg surf-sec flex items-center justify-center shrink-0 font-semibold">2</div>
-          <div class="min-w-0">
-            <div class="font-semibold">Base Nord : São Vicente (Vargem)</div>
-            <div class="text-xs txt-muted mt-0.5">Jeu. 24 déc. → Dim. 27 déc.</div>
-            <div class="text-xs txt-muted">Vallée verdoyante au centre de la côte nord</div>
+        <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg surf-sec flex items-center justify-center shrink-0 font-semibold text-xs">2</div>
+            <div class="min-w-0">
+              <div class="font-semibold truncate">Nord : São Vicente (Vargem)</div>
+              <div class="text-xs txt-muted">Jeu. 24 → Dim. 27 déc.</div>
+            </div>
           </div>
+          <a href="https://www.google.com/maps/search/?api=1&query=Estrada+do+Loural+4+Sao+Vicente+Madeira" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg surf-sec text-xs font-semibold shrink-0">📍 GPS</a>
         </div>
+      </div>
+
+      <!-- Quick Travel Tools Bar (1-tap on mobile) -->
+      <div class="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 border-t bdr-base overflow-x-auto hide-scrollbar text-xs">
+        <a href="https://simplifica.madeira.gov.pt" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full surf-pri font-semibold whitespace-nowrap">🎟️ Réserver PR (SIMplifica)</a>
+        <a href="https://www.madeira-web.com/en/webcams.html" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full surf-sec font-medium whitespace-nowrap">📷 Webcams en direct</a>
+        <button type="button" onclick="switchTab('restos')" class="px-3 py-1.5 rounded-full surf-sec font-medium whitespace-nowrap">🎄 Réveillon 24 soir</button>
       </div>
     </header>
 
@@ -244,7 +259,8 @@
               <span class="txt-muted">Santana (25 min)</span>
             </div>
             <div class="font-bold text-sm">Quinta do Furão</div>
-            <p class="text-xs txt-muted">Perché sur les falaises au milieu des vignes face à l'océan. Organise un <strong>dîner de Réveillon le 24</strong> (~90 €/pers., cuisine madérienne raffinée, pain au feu de bois). Appeler : <strong>+351 291 570 100</strong>.</p>
+            <p class="text-xs txt-muted">Perché sur les falaises au milieu des vignes face à l'océan. Organise un <strong>dîner de Réveillon le 24</strong> (~90 €/pers., cuisine madérienne raffinée, pain au feu de bois).</p>
+            <a href="tel:+351291570100" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg surf-pri text-xs font-semibold">📞 Appeler +351 291 570 100</a>
           </div>
           <div class="surf-bg border rounded-xl p-3.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs font-semibold">
@@ -252,7 +268,11 @@
               <span class="txt-muted">São Vicente (5 min)</span>
             </div>
             <div class="font-bold text-sm">Restaurante Calamar / Brasa Viva</div>
-            <p class="text-xs txt-muted">Deux super tables familiales à 5 min de votre logement : poissons frais &amp; <em>lapas</em> au <strong>Calamar</strong> (+351 291 846 641) ou grillades/<em>espetada</em> chez <strong>Brasa Viva</strong> (+351 968 670 083). Appelez pour confirmer l'horaire du 24.</p>
+            <p class="text-xs txt-muted">Deux super tables familiales à 5 min : poissons frais au <strong>Calamar</strong> ou grillades/<em>espetada</em> chez <strong>Brasa Viva</strong>. Appelez pour confirmer l'horaire du 24 :</p>
+            <div class="flex flex-wrap gap-1.5">
+              <a href="tel:+351291846641" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg surf-sec text-xs font-semibold">📞 Calamar</a>
+              <a href="tel:+351968670083" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg surf-sec text-xs font-semibold">📞 Brasa Viva</a>
+            </div>
           </div>
           <div class="surf-bg border rounded-xl p-3.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs font-semibold">
@@ -345,6 +365,27 @@
       Programme préparé pour Madère · 21 – 27 décembre 2026 · Photographies réelles issues de Wikimedia Commons (licences CC).
     </footer>
   </div>
+
+  <!-- Sticky Mobile Bottom Navigation Bar -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 surf-card border-t shadow-lg safe-pb" aria-label="Navigation mobile">
+    <div class="grid grid-cols-5 text-center">
+      <button data-tab="programme" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-semibold txt-pri">
+        <span class="text-base leading-none">📅</span><span>Prog.</span>
+      </button>
+      <button data-tab="carte" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-medium txt-muted">
+        <span class="text-base leading-none">🗺️</span><span>Carte</span>
+      </button>
+      <button data-tab="restos" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-medium txt-muted">
+        <span class="text-base leading-none">🍽️</span><span>Restos</span>
+      </button>
+      <button data-tab="culture" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-medium txt-muted">
+        <span class="text-base leading-none">🎄</span><span>Noël</span>
+      </button>
+      <button data-tab="pratique" class="mob-tab-btn py-2.5 flex flex-col items-center gap-0.5 text-[11px] font-medium txt-muted">
+        <span class="text-base leading-none">✅</span><span>Infos</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Lightbox Modal -->
   <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
@@ -445,6 +486,7 @@
           { type: "Soir", name: "Restaurante O Polar (4,8★) ou As Vides (4,5★) — ou street-food à la Noite do Mercado", desc: "Les deux temples 100 % locaux de la vraie espetada à Câmara de Lobos, OU dégustation de sandes de carne de vinha d'alhos & canja sur les stands de la Noite do Mercado à Funchal.", maps: "https://www.google.com/maps/search/?api=1&query=Restaurante+O+Polar+Camara+de+Lobos+Madeira" }
         ],
         backups: [
+          { title: "🤿 Option Plongée débutant à la Réserve de Garajau (13h30)", desc: "Sur la route du retour de São Lourenço (20 min) : mérous géants, barracudas, raies (~85–90 € tout compris). Atalaia Diving 5★ (📞 +351 291 638 448) ou Manta Diving 4,8★ (📞 +351 291 935 588)." },
           { title: "Illuminations de l'Avenida Arriaga & crèches du Largo da Restauração", desc: "À 5 min à pied du Mercado dos Lavradores si vous allez à la Noite do Mercado : immense marché de Noël et crèches traditionnelles." },
           { title: "Plage de sable doré de Machico", desc: "Arrêt détente de 30 min juste après Ponta de São Lourenço si vous avez envie d'un café face à la baie." }
         ]
@@ -1118,7 +1160,7 @@
       progressEl.textContent = `${done}/${CHECKLIST.length}`;
     }
 
-    // Tabs
+    // Tabs (Desktop + Sticky Mobile Bottom Nav)
     function switchTab(tabName) {
       document.querySelectorAll(".tab-btn").forEach(btn => {
         const active = btn.dataset.tab === tabName;
@@ -1126,6 +1168,13 @@
         btn.classList.toggle("font-semibold", active);
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("txt-muted", !active);
+      });
+      document.querySelectorAll(".mob-tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("txt-pri", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("txt-muted", !active);
+        btn.classList.toggle("font-medium", !active);
       });
       ["programme", "culture", "carte", "restos", "incontournables", "absents", "pratique"].forEach(id => {
         document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tabName);
@@ -1139,8 +1188,12 @@
           }
         }, 60);
       }
+      if (window.innerWidth < 768) {
+        const navEl = document.querySelector("nav.border-b");
+        if (navEl) navEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll(".tab-btn, .mob-tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
     // Zone Filter
     function filterZone(zone) {
